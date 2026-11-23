@@ -1,8 +1,6 @@
 /* =======================================================
    1. GLOBAL VARIABLES & RESET
    ======================================================= */
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
-
 :root {
     --main-color: #e50914;
     --hover-color: #b20710;
@@ -11,42 +9,68 @@
     --text-color: #ffffff;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
 
 body {
     font-family: 'Cairo', sans-serif;
     color: var(--text-color);
-    background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.9)), 
-                url('https://wallpaperaccess.com/full/329583.jpg'); 
-    background-attachment: fixed; 
-    background-size: cover; 
-    background-position: center;
+    background-color: #0e0e0e;
+    background-image:
+        radial-gradient(circle at 50% 0%, rgba(229, 9, 20, 0.14) 0%, transparent 55%),
+        linear-gradient(180deg, #141414 0%, #0b0b0b 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
 }
 
-a { text-decoration: none; color: white; transition: 0.3s; }
+a {
+    text-decoration: none;
+    color: #ffffff;
+    transition: 0.3s;
+}
 
 /* =======================================================
    2. HEADER & SEARCH
    ======================================================= */
 .pro-header {
-    background-color: rgba(0, 0, 0, 0.5); 
-    backdrop-filter: blur(10px); 
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 15px 0;
+    background-color: rgba(10, 10, 10, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 12px 15px;
     display: flex;
     justify-content: center;
+    align-items: center;
     position: sticky;
     top: 0;
-    z-index: 1000; 
+    z-index: 1000;
 }
 
-.logo-container h1 { font-family: cursive; font-size: 3rem; margin: 0; }
-.logo-container h1::after { content: '.'; color: var(--main-color); font-size: 4rem; }
+.logo-container h1 {
+    font-family: cursive, 'Cairo', sans-serif;
+    font-size: 2.6rem;
+    margin: 0;
+    line-height: 1.1;
+}
+
+.logo-container h1::after {
+    content: '.';
+    color: var(--main-color);
+    font-size: 3.4rem;
+}
 
 .highlight {
-    background: linear-gradient(45deg, var(--main-color), #ff6b6b); 
-    -webkit-background-clip: text; 
-    -webkit-text-fill-color: transparent; 
+    background: linear-gradient(45deg, var(--main-color), #ff6b6b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 /* مربع البحث */
@@ -54,85 +78,142 @@ a { text-decoration: none; color: white; transition: 0.3s; }
     display: flex;
     justify-content: center;
     align-items: center;
-    margin: 20px 0;
-    padding: 0 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px auto;
+    padding: 0 15px;
+    max-width: 750px;
+}
+
+.search-container form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
 #search-input {
-    width: 100%;
+    flex: 1;
+    min-width: 200px;
     max-width: 500px;
-    padding: 12px 20px;
+    padding: 11px 18px;
     border: 2px solid #333;
-    background-color: rgba(0,0,0,0.8);
+    background-color: rgba(20, 20, 20, 0.9);
     color: #fff;
-    border-radius: 50px 0 0 50px; 
+    border-radius: 50px;
     outline: none;
-    font-size: 16px;
+    font-size: 15px;
     font-family: 'Cairo', sans-serif;
+    transition: 0.3s;
 }
-#search-input:focus { border-color: var(--main-color); }
+
+#search-input:focus {
+    border-color: var(--main-color);
+}
 
 #search-btn {
-    padding: 12px 25px;
-    background-color: var(--main-color); 
-    color: white;
+    padding: 11px 24px;
+    background-color: var(--main-color);
+    color: #fff;
     border: none;
-    border-radius: 0 50px 50px 0; 
+    border-radius: 50px;
     cursor: pointer;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: bold;
     font-family: 'Cairo', sans-serif;
+    transition: 0.3s;
 }
-#search-btn:hover { background-color: var(--hover-color); }
+
+#search-btn:hover {
+    background-color: var(--hover-color);
+}
 
 /* =======================================================
-   3. NAV & LAYOUT
+   3. NAV & MAIN LAYOUT
    ======================================================= */
 nav {
-    display: flex; 
-    justify-content: center; 
-    flex-wrap: wrap; 
-    background: rgba(0,0,0,0.5);
-    padding: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.6);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 10px 15px;
     margin-bottom: 20px;
 }
 
 nav a {
-    margin: 0 15px; 
-    padding: 8px 15px; 
+    margin: 0 8px;
+    padding: 7px 14px;
     font-weight: bold;
-    font-size: 18px;
+    font-size: 16px;
+    border-bottom: 2px solid transparent;
 }
 
-nav a:hover, nav a.active {
-    color: var(--main-color); 
-    border-bottom: 2px solid var(--main-color);
+nav a:hover,
+nav a.active {
+    color: var(--main-color);
+    border-bottom-color: var(--main-color);
 }
 
 .main-layout {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding: 20px;
-    gap: 20px;
-}
-
-.content-area { flex: 1; min-width: 0; }
-
-.ad-sidebar { width: 160px; flex-shrink: 0; }
-.ad-placeholder {
-    width: 100%; height: 600px;
-    background: #222; color: #555;
-    display: flex; justify-content: center; align-items: center;
-    border: 1px dashed #444;
-}
-
-.section-title {
     padding: 15px 20px;
-    margin-bottom: 25px;
-    background: linear-gradient(270deg, rgba(0, 0, 0, 0.5) 0%, transparent 100%);
-    border-right: 4px solid var(--main-color); 
+    gap: 20px;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.content-area {
+    flex: 1;
+    min-width: 0;
+}
+
+.ad-sidebar {
+    width: 160px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 90px;
+    z-index: 10;
+}
+
+.ad-placeholder {
+    width: 100%;
+    height: 600px;
+    background: rgba(34, 34, 34, 0.8);
+    color: #666;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px dashed #444;
+    border-radius: 8px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.ad-placeholder.ad-160 {
+    height: 300px;
+}
+
+.section-title,
+.section-gold-title {
+    padding: 12px 18px;
+    margin-bottom: 22px;
+    background: linear-gradient(270deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
+    border-right: 4px solid var(--main-color);
     text-align: right;
+    font-size: 20px;
+}
+
+.section-gold-title {
+    border-right-color: #ff9900;
+    color: #ff9900;
 }
 
 /* =======================================================
@@ -151,237 +232,285 @@ nav a:hover, nav a.active {
     border-radius: 10px;
     overflow: hidden;
     cursor: pointer;
-    transition: 0.3s;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
     position: relative;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    border: 1px solid #2a2a2a;
 }
 
-.movie-card:hover { transform: translateY(-10px); }
+.movie-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.75);
+    border-color: rgba(229, 9, 20, 0.5);
+}
 
-.poster-container { height: 300px; position: relative; }
-.poster-container img { width: 100%; height: 100%; object-fit: cover; }
+.poster-container {
+    height: 295px;
+    position: relative;
+    background: #181818;
+    overflow: hidden;
+}
+
+.poster-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
 
 .quality {
-    position: absolute; top: 10px; left: 10px;
+    position: absolute;
+    top: 10px;
+    left: 10px;
     background-color: var(--main-color);
-    padding: 3px 8px; font-size: 12px; border-radius: 4px; font-weight: bold;
+    padding: 3px 8px;
+    font-size: 12px;
+    border-radius: 4px;
+    font-weight: bold;
+    z-index: 2;
 }
 
 .play-btn {
-    position: absolute; top: 50%; left: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
     transform: translate(-50%, -50%) scale(0);
-    background: rgba(0,0,0,0.7);
-    width: 50px; height: 50px; border-radius: 50%;
-    display: flex; justify-content: center; align-items: center;
-    border: 2px solid #fff; transition: 0.3s;
+    background: rgba(229, 9, 20, 0.85);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid #fff;
+    transition: 0.3s;
+    z-index: 2;
 }
 
-.movie-card:hover .play-btn { transform: translate(-50%, -50%) scale(1); }
+.movie-card:hover .play-btn {
+    transform: translate(-50%, -50%) scale(1);
+}
 
-.movie-info { padding: 10px; text-align: right; }
-.movie-info h3 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.movie-info p { margin-top: 5px; color: #aaa; font-size: 13px; }
+.movie-info {
+    padding: 10px 12px;
+    text-align: right;
+}
+
+.movie-info h3 {
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.movie-info p {
+    margin-top: 4px;
+    color: #aaa;
+    font-size: 12px;
+}
 
 /* =======================================================
-   5. PAGINATION & FOOTER
+   5. PAGINATION, TELEGRAM & FOOTER
    ======================================================= */
 .pagination {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 15px;
-    margin: 40px 0;
+    margin: 35px 0;
+    padding: 0 15px;
 }
 
 .page-btn {
     background-color: #1f1f1f;
     padding: 10px 20px;
-    border-radius: 5px;
+    border-radius: 6px;
     border: 1px solid #333;
+    font-weight: bold;
+    font-size: 14px;
 }
-.page-btn:hover { background-color: var(--main-color); border-color: var(--main-color); }
+
+.page-btn:hover {
+    background-color: var(--main-color);
+    border-color: var(--main-color);
+}
+
+.page-btn.disable {
+    opacity: 0.4;
+    pointer-events: none;
+}
 
 .page-counter {
-    background-color: #000;
+    background-color: #111;
     padding: 8px 20px;
     border-radius: 20px;
     font-weight: bold;
     border: 1px solid #333;
+    font-size: 14px;
 }
-#current-page { color: var(--main-color); margin-right: 5px; }
+
+#current-page {
+    color: var(--main-color);
+    margin-right: 5px;
+}
+
+a.Telegram {
+    display: block;
+    width: fit-content;
+    margin: 20px auto;
+    padding: 10px 26px;
+    background: linear-gradient(135deg, #0088cc, #006699);
+    color: #fff !important;
+    border-radius: 50px;
+    font-weight: bold;
+    font-size: 15px;
+    box-shadow: 0 4px 14px rgba(0, 136, 204, 0.35);
+}
+
+a.Telegram:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
 
 .site-footer {
     background-color: #0a0a0a;
-    border-top: 1px solid #333;
-    padding: 40px 20px;
+    border-top: 1px solid #262626;
+    padding: 35px 20px;
     text-align: center;
-    margin-top: 50px;
-    color: #777;
+    margin-top: 45px;
+    color: #888;
 }
 
-.footer-links a { margin: 0 10px; color: #ddd; font-size: 14px; }
-.footer-links a:hover { color: var(--main-color); }
+.footer-content h3 {
+    color: #fff;
+    margin-bottom: 10px;
+    font-size: 22px;
+}
+
+.footer-content p {
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+}
+
+.footer-links {
+    margin: 14px 0;
+}
+
+.footer-links a {
+    margin: 0 10px;
+    color: #ddd;
+    font-size: 14px;
+}
+
+.footer-links a:hover {
+    color: var(--main-color);
+}
 
 #scrollToTopBtn {
-    position: fixed; bottom: 20px; right: 20px;
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
     background-color: var(--main-color);
-    color: white; border: none;
-    width: 40px; height: 40px; border-radius: 50%;
-    font-size: 20px; cursor: pointer;
-    z-index: 1000;
+    color: #fff;
+    border: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 999;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+#scrollToTopBtn:hover {
+    background-color: var(--hover-color);
+}
+
+.loader-container {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.spinner {
+    width: 36px;
+    height: 36px;
+    border: 4px solid #333;
+    border-top-color: var(--main-color);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
 }
 
 /* =======================================================
-   6. قسم الإعلانات (تعديلك الخاص)
+   6. BANNERS & AD CONTAINERS (DESKTOP & MOBILE SAFE)
    ======================================================= */
 .wide-ad-banner {
-    width: 100%;
-    max-width: 777px;
-    height: 115px;
-    background-color: #222;
+    width: calc(100% - 30px);
+    max-width: 728px;
+    min-height: 90px;
+    background-color: #1c1c1c;
     color: #777;
-    margin: 30px auto;
+    margin: 25px auto;
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 0px dashed #444;
-    border-radius: 0px;
-}
-
-/* =======================================================
-   7. تنسيق صفحة التفاصيل والمشاهدة (جديد ومهم جداً) 🎬
-   ======================================================= */
-.movie-container {
-    max-width: 1100px;
-    margin: 30px auto;
-    padding: 30px;
-    background-color: rgba(20, 20, 20, 0.95);
-    border-radius: 15px;
-    box-shadow: 0 0 30px rgba(0,0,0,0.8);
-    border: 1px solid #333;
-}
-
-/* 1. قسم الفيديو */
-.video-player-wrapper {
-    position: relative;
-    padding-bottom: 56.25%; /* أبعاد 16:9 للفيديو */
-    height: 0;
-    margin-bottom: 30px;
-    border-radius: 10px;
+    border: 1px dashed #3a3a3a;
+    border-radius: 8px;
+    font-size: 13px;
     overflow: hidden;
-    background: #000;
-    border: 2px solid #333;
-}
-.video-player-wrapper iframe {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
 }
 
-/* 2. تفاصيل الفيلم */
-.movie-header h1 {
-    font-size: 2.5rem;
-    margin-bottom: 20px;
-    color: white;
-    text-shadow: 0 2px 5px rgba(0,0,0,0.5);
-    border-right: 5px solid var(--main-color);
-    padding-right: 15px;
-}
-
-.movie-details-grid {
+.ad-box {
+    background-color: #1c1c1c;
+    color: #777;
+    border: 1px dashed #3a3a3a;
     display: flex;
-    gap: 30px;
-    align-items: flex-start;
-}
-
-/* 3. البوستر الجانبي */
-.poster-side img {
-    width: 280px;
-    border-radius: 10px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.6);
-    border: 1px solid #444;
-}
-
-/* 4. المعلومات والقصة */
-.info-side { flex: 1; }
-.info-side h3 { color: var(--main-color); margin-bottom: 10px; font-size: 1.5rem; }
-.story-line { line-height: 1.8; color: #ccc; font-size: 1.1rem; margin-bottom: 20px; }
-
-.meta-data li {
-    margin-bottom: 10px;
-    font-size: 1.1rem;
-    color: #ddd;
-}
-
-/* 5. زراير التحميل */
-.download-buttons {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-    padding-top: 20px;
-    border-top: 1px solid #333;
-}
-.dl-btn {
-    padding: 12px 25px;
-    border-radius: 5px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px;
     font-weight: bold;
-    text-transform: uppercase;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-}
-.quality-1080 { background: #27ae60; } /* أخضر */
-.quality-720 { background: #2980b9; }  /* أزرق */
-.quality-480 { background: #e67e22; }  /* برتقالي */
-.dl-btn:hover { filter: brightness(1.2); transform: translateY(-2px); }
-
-/* =======================================================
-   8. MEDIA QUERIES (للموبايل)
-   ======================================================= */
-@media (max-width: 768px) {
-    .main-layout { flex-direction: column; }
-    .ad-sidebar { display: none; }
-    nav { flex-direction: column; }
-    nav a { width: 100%; text-align: center; margin: 5px 0; }
-    .movies-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .poster-container { height: 240px; }
-    
-    /* تنسيق التفاصيل للموبايل */
-    .movie-details-grid { flex-direction: column; align-items: center; text-align: center; }
-    .movie-header h1 { font-size: 1.8rem; border-right: none; border-bottom: 3px solid var(--main-color); padding-bottom: 10px; }
-    .poster-side img { width: 200px; }
-    .download-buttons { justify-content: center; }
+    font-size: 13px;
+    overflow: hidden;
 }
 
-/* =========================================
-   تنسيق تخطيط صفحة التفاصيل والإعلانات
-   ========================================= */
-
-/* 1. الغلاف الرئيسي (اللي ماسك التلاتة مع بعض) */
-.details-layout-wrapper {
-    display: flex;             /* عشان يجوا جنب بعض */
-    justify-content: center;   /* توسيط المجموعة كلها */
-    align-items: flex-start;   /* محاذاة من الأعلى */
-    gap: 30px;                 /* مسافة بين الإعلانات والكارت */
-    max-width: 1400px;         /* أقصى عرض عشان ميبعدوش أوي في الشاشات الكبيرة */
-    margin: 30px auto;         /* توسيط الغلاف نفسه في الصفحة */
-    padding: 0 20px;           /* هامش داخلي للأمان */
+.ad-banner {
+    width: calc(100% - 30px);
+    max-width: 939px;
+    min-height: 90px;
+    margin: 20px auto;
+    padding: 10px;
 }
 
-/* 2. العمود الجانبي للإعلان (الـ aside) */
-.ad-sidebar {
-    width: 160px;          /* العرض القياسي للإعلانات الطويلة */
-    flex-shrink: 0;        /* منع الإعلان من إنه يصغر عن الحجم ده */
-    position: sticky;      /* عشان يفضل ثابت معاك وأنت بتعمل سكرول */
-    top: 100px;            /* المسافة من فوق لما يثبت */
-    z-index: 10;
+.top-ad,
+.watch-top-ad {
+    margin: 20px auto;
+    min-height: 85px;
 }
 
-/* 3. شكل مكان الإعلان (مؤقت لحد ما تحط إعلان حقيقي) */
-.ad-placeholder.vertical-ad {
+.bottom-ad,
+.watch-bottom-ad {
+    margin: 25px auto;
+    min-height: 85px;
+}
+
+.footer-ad {
+    margin: 30px auto 20px;
+    border-color: #e50914;
+    background-color: #000;
+}
+
+.ad-placeholder.vertical-ad,
+.ad-box.ad-tall {
     width: 100%;
-    height: 600px;         /* الطول القياسي للإعلان */
-    background: rgba(255, 255, 255, 0.05); /* لون خلفية شفاف */
-    border: 1px dashed #444; /* برواز منقط */
+    height: 600px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px dashed #444;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -390,335 +519,334 @@ nav a:hover, nav a.active {
     border-radius: 8px;
 }
 
-/* 
-========================
-  الاعلانات الي من فوق
-======================== */
+.watch-right-ad,
+.watch-left-ad {
+    position: sticky;
+    top: 95px;
+}
 
-.ad-box {
-    background-color: #222;       /* لون رمادي غامق */
-    color: #777;                  /* لون الكلام باهت */
-    border: 2px dashed #444;      /* برواز منقط عشان تعرف حدوده */
-    display: flex;                /* عشان نوسطن الكلام جواه */
+/* =======================================================
+   7. MOVIE DETAILS & WATCH PAGES
+   ======================================================= */
+.details-layout-wrapper {
+    display: flex;
     justify-content: center;
-    align-items: center;
-    margin-top: 30px;            /* يبعد عن اللي فوقه وتحته ويجي في النص */
-    margin-left: 100px;
-    margin-right: 240px;
-    margin-bottom: -37px;
-    border-radius: 8px;           /* حواف ناعمة */
-    font-weight: bold;
-
+    align-items: flex-start;
+    gap: 25px;
+    max-width: 1400px;
+    margin: 25px auto;
+    padding: 0 20px;
 }
 
-.ad-banner {
-    width: 100%;               
-    max-width: 939px;         /* أقصى عرض للصفحة (عشان متفردش أوي في الشاشات الكبيرة) */
-    margin: 0 auto;            /* توسيط الكتلة كلها في نص المتصفح */
-    padding: 26 0px;           /* هوامش أمان يمين وشمال */
-}
-
-.footer-ad {
-    /* هنا تقدر تعدل براحتك واللي فوق مش هيتأثر */
-    
-    margin-top: 50px;        /* يبعد عن المحتوى اللي فوقه مسافة كبيرة */
-    margin-bottom: 20px;     /* يبعد عن الفوتر مسافة صغيرة */
-    border-color: #e50914;   /* (اختياري) نغير لون البرواز للأحمر عشان نميزه */
-    background-color: #000;  /* (اختياري) نخليه أغمق شوية */
-}
-
-/* 1. تنسيق الإعلان اللي فوق لوحده */
-.top-ad {
-    margin-top: 27px;      /* مسافة صغيرة من فوق */
-    height: 78px;
-    margin-bottom: -47px;   /* مسافة كبيرة تحته عشان يفصل عن الأفلام */
-    border-color: #444; /* (اختياري) برواز أحمر عشان تميزه */
-}
-
-/* 2. تنسيق الإعلان اللي تحت لوحده */
-.bottom-ad {
-    margin-top: -89px;      /* مسافة صغيرة من فوق */
-    height: 78px;
-    margin-bottom: -7px;   /* مسافة كبيرة تحته عشان يفصل عن الأفلام */
-    border-color: #444; /* (اختياري) برواز أحمر عشان تميزه */
-    opacity: 0.8;          /* (اختياري) شفافية بسيطة */
-}
-
-
-
-/* ⚠️ مهم جداً: إخفاء الإعلانات الجانبية على الموبايل والتابلت */
-/* لأن مفيش مكان ليهم والشاشة صغيرة */
-@media (max-width: 1100px) {
-    .ad-sidebar {
-        display: none; /* إخفاء */
-    }
-    .details-layout-wrapper {
-        gap: 0; /* إلغاء المسافات */
-    }
-    .movie-container {
-        margin: 30px auto; /* إرجاع الكارت لوضعه الطبيعي في النص */
-    }
-}
-
-/* =========================================
-   تنسيق الكارت الجامع (All-in-One Card) 🎩
-   ========================================= */
-
-.details-card-layout {
-    background-color: #111;
-    padding: 40px;          /* زودنا الهوامش الداخلية */
+.movie-container {
+    flex: 1;
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 30px;
+    background-color: rgba(20, 20, 20, 0.95);
     border-radius: 15px;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
     border: 1px solid #333;
-    box-shadow: 0 0 50px rgba(0,0,0,0.5);
-    display: block; 
 }
 
-/* تقسيم الجزء العلوي (معلومات يمين - بوستر شمال) */
+.movie-details-grid {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+.poster-side img,
+.poster-side-watch img {
+    width: 270px;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.75);
+    border: 2px solid #333;
+    display: block;
+}
+
+.info-side {
+    flex: 1;
+    min-width: 0;
+}
+
+.info-side h1 {
+    font-size: 2rem;
+    margin-bottom: 12px;
+    color: #fff;
+}
+
+.info-side h3 {
+    color: var(--main-color);
+    margin: 15px 0 8px;
+    font-size: 1.3rem;
+}
+
+.meta-data {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 16px;
+}
+
+.meta-data li {
+    margin-bottom: 8px;
+    font-size: 1rem;
+    color: #ddd;
+}
+
+.story-line {
+    line-height: 1.8;
+    color: #ccc;
+    font-size: 1.05rem;
+    margin-bottom: 20px;
+}
+
+/* كارت صفحة المشاهدة والتحميل */
+.details-card-layout {
+    background-color: #141414;
+    padding: 30px;
+    border-radius: 15px;
+    border: 1px solid #2c2c2c;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
 .top-split {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 40px;
+    gap: 35px;
     margin-bottom: 20px;
 }
 
-.poster-side-watch img {
-    width: 280px;
-    border-radius: 10px;
-    border: 4px solid #333;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+.header-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
 }
 
-.info-side { flex: 1; }
+.header-row h1 {
+    font-size: 2.1rem;
+    margin: 0;
+    color: #fff;
+}
 
-/* تنسيق الأقسام الداخلية (طاقم العمل والمقترحات) */
+.quality-badge {
+    background: var(--main-color);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.meta-data-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    list-style: none;
+    padding: 0;
+    color: #aaa;
+    margin-bottom: 18px;
+    font-size: 15px;
+}
+
+/* طاقم العمل */
 .internal-section {
-    margin-top: 30px;
+    margin-top: 25px;
 }
 
-/* تنسيق صور طاقم العمل */
 .cast-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 15px;
-    justify-content: center; /* في النص */
+    gap: 14px;
+    justify-content: center;
 }
+
 .cast-card {
     background: #1f1f1f;
-    padding: 10px;
+    padding: 12px 10px;
     border-radius: 10px;
-    width: 140px;
+    width: 135px;
     text-align: center;
     border: 1px solid #333;
     transition: 0.3s;
 }
-.cast-card:hover { transform: translateY(-5px); border-color: #e50914; }
+
+.cast-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--main-color);
+}
+
 .cast-img {
-    width: 100px; height: 100px;
+    width: 90px;
+    height: 90px;
     border-radius: 50%;
     object-fit: cover;
-    margin-bottom: 10px;
+    margin: 0 auto 8px;
     border: 2px solid #444;
+    display: block;
 }
 
-/* الموبايل */
-@media (max-width: 900px) {
-    .top-split { flex-direction: column-reverse; align-items: center; text-align: center; }
-    .poster-side-watch img { width: 220px; margin-bottom: 20px; }
-    .cast-grid { justify-content: center; }
+.cast-name {
+    font-size: 13px;
+    font-weight: bold;
+    color: #fff;
 }
 
-/* المعلومات */
-.header-row {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-}
-.header-row h1 { font-size: 2.5rem; margin: 0; color: white; }
-
-.quality-badge {
-    background: #e50914; color: white; 
-    padding: 5px 10px; border-radius: 5px; 
-    font-size: 14px; font-weight: bold;
-}
-
-.meta-data-row {
-    display: flex; gap: 20px; list-style: none; padding: 0;
-    color: #aaa; margin-bottom: 20px; font-size: 16px;
-}
-
-.story-line {
-    font-size: 18px; line-height: 1.8; color: #ddd;
-}
-
-/* زراير التحميل */
+/* أزرار التحميل */
 .download-buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 15px;
+    gap: 14px;
+    margin-top: 15px;
 }
 
 .dl-btn {
-    display: inline-block;
-    padding: 15px 30px;
-    color: white;
-    font-weight: bold;
-    border-radius: 8px;
-    text-decoration: none;
-    font-family: sans-serif;
-    transition: 0.3s;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-}
-
-.dl-btn:hover { transform: translateY(-3px); filter: brightness(1.2); }
-
-/* ألوان الزراير حسب الجودة */
-.q-1080 { background-color: #27ae60; } /* أخضر */
-.q-720  { background-color: #2980b9; } /* أزرق */
-.q-480  { background-color: #e67e22; } /* برتقالي */
-.q-4k   { background-color: #8e44ad; } /* بنفسجي */
-
-/* الموبايل */
-@media (max-width: 900px) {
-    .details-card-layout { flex-direction: column-reverse; align-items: center; text-align: center; }
-    .header-row { justify-content: center; }
-    .meta-data-row { justify-content: center; }
-    .poster-side-watch img { width: 220px; margin-bottom: 20px; }
-    .download-buttons { justify-content: center; }
-}
-
-
-/* =========================================
-   🎛️ تحكم خاص بإعلانات صفحة التحميل (Watch Page)
-   ========================================= */
-
-/* 1. الإعلان العلوي (في صفحة التحميل بس) */
-.watch-top-ad {
-    margin-top: 27px;      /* مسافة صغيرة من فوق */
-    height: 78px;
-    margin-bottom: -9px;   /* مسافة كبيرة تحته عشان يفصل عن الأفلام */
-    border-color: #444; /* (اختياري) برواز أحمر عشان تميزه */
-}
-
-/* 2. الإعلان السفلي (في صفحة التحميل بس) */
-.watch-bottom-ad {
-    margin-top: -12px;      /* مسافة صغيرة من فوق */
-    height: 78px;
-    margin-bottom: -22px;   /* مسافة كبيرة تحته عشان يفصل عن الأفلام */
-    border-color: #444; /* (اختياري) برواز أحمر عشان تميزه */
-    opacity: 0.8;          /* (اختياري) شفافية بسيطة */
-}
-
-/* 3. الإعلان اليمين (في صفحة التحميل بس) */
-.watch-right-ad {
-/* ده اللي بيزق الإعلان لتحت */
-    padding-top: 5px !important;   
-    /* لو عايزه يلزق في السقف متأخر شوية وأنت بتعمل سكرول */
-    top: 120px !important;
-}
-
-.watch-right-ad .ad-box {
-    width: 165px !important;  /* نوسع المستطيل نفسه */
-    height: 600px !important; /* الطول زي ما تحب */
-}
-
-
-/* 4. الإعلان الشمال (في صفحة التحميل بس) */
-.watch-left-ad {
-/* جرب تغير الرقم ده وهتشوف الفرق */
-    padding-top: 5px !important; 
-    /* مكان التثبيت */
-    top: 150px !important;
-}
-
-.watch-left-ad .ad-box {
-    width: 165px !important;
-    height: 600px !important;
-
-}
-
-.ad-sidebar, 
-.watch-right-ad, 
-.watch-left-ad {
-    /* 1. دي اللي بتخلي العنصر طبيعي وميتحركش من مكانه */
-    position: static !important;
-}
-
-
-/* =========================================
-   ستايل زراير التحميل المتعددة 📥
-   ========================================= */
-   .download-buttons {
-    display: flex;
-    flex-wrap: wrap; /* عشان لو الزراير كتير ينزلوا سطر جديد */
-    gap: 15px;       /* مسافة بين الزراير */
-    margin-top: 10px;
-}
-
-.dl-btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    min-width: 220px;       /* عرض الزرار */
-    padding: 12px 20px;
+    justify-content: center;
+    gap: 10px;
+    min-width: 210px;
+    padding: 13px 22px;
     border-radius: 8px;
     text-decoration: none;
-    color: white;
+    color: #fff;
     font-weight: bold;
-    font-family: sans-serif; /* عشان الأرقام تظهر صح */
+    font-size: 15px;
     transition: transform 0.2s, filter 0.2s;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
 .dl-btn:hover {
-    transform: translateY(-3px); /* يرتفع لفوق لما تقف عليه */
-    filter: brightness(1.15);    /* يلمع شوية */
+    transform: translateY(-3px);
+    filter: brightness(1.15);
 }
 
-/* تفاصيل الزرار من جوه */
-.dl-label { font-size: 15px; }
-.dl-size { 
-    background: rgba(0,0,0,0.2); 
-    padding: 2px 8px; 
-    border-radius: 4px; 
-    font-size: 12px; 
-    margin: 0 10px;
-}
-.dl-icon { font-size: 18px; }
-
-/* 🎨 ألوان الجودات */
-.q-1080 { background-color: #27ae60; border-bottom: 3px solid #1e8449; } /* أخضر */
-.q-720  { background-color: #2980b9; border-bottom: 3px solid #1f618d; } /* أزرق */
-.q-480  { background-color: #e67e22; border-bottom: 3px solid #a85b17; } /* برتقالي */
-.q-4k   { background-color: #8e44ad; border-bottom: 3px solid #6c3483; } /* بنفسجي */
-
-
-/* تنسيق النافذة المنبثقة */
-.modal-overlay {
-    display: none; /* ⚠️ لازم تكون none عشان متظهرش علطول */
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.9);
-    z-index: 99999; /* رقم كبير عشان يغطي كل حاجة */
-    justify-content: center;
-    align-items: center;
+.q-1080,
+.quality-1080 {
+    background-color: #27ae60;
+    border-bottom: 3px solid #1e8449;
 }
 
-.modal-content {
-    background: #1f1f1f;
-    padding: 20px;
-    border: 2px solid #e50914;
-    border-radius: 10px;
-    width: 350px;
-    text-align: center;
+.q-720,
+.quality-720 {
+    background-color: #2980b9;
+    border-bottom: 3px solid #1f618d;
 }
 
-.modal-ad-box {
-    width: 300px;
-    height: 250px;
-    margin: 20px auto;
-    background: #000;
+.q-480,
+.quality-480 {
+    background-color: #e67e22;
+    border-bottom: 3px solid #a85b17;
+}
+
+.q-4k {
+    background-color: #8e44ad;
+    border-bottom: 3px solid #6c3483;
+}
+
+/* =======================================================
+   8. RESPONSIVE / MOBILE MEDIA QUERIES
+   ======================================================= */
+@media (max-width: 1100px) {
+    .ad-sidebar {
+        display: none;
+    }
+
+    .details-layout-wrapper {
+        gap: 0;
+        padding: 0 12px;
+    }
+}
+
+@media (max-width: 900px) {
+    .top-split {
+        flex-direction: column-reverse;
+        align-items: center;
+        text-align: center;
+        gap: 20px;
+    }
+
+    .header-row {
+        justify-content: center;
+    }
+
+    .meta-data-row {
+        justify-content: center;
+    }
+
+    .poster-side-watch img {
+        width: 210px;
+    }
+
+    .details-card-layout {
+        padding: 20px 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    .logo-container h1 {
+        font-size: 2.1rem;
+    }
+
+    .main-layout {
+        flex-direction: column;
+        padding: 10px 12px;
+    }
+
+    nav {
+        padding: 8px 10px;
+        gap: 4px;
+    }
+
+    nav a {
+        font-size: 14px;
+        padding: 6px 10px;
+        margin: 2px;
+    }
+
+    /* شبكة عمودين حقيقية على الموبايل */
+    .movies-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .movie-card {
+        width: 100%;
+    }
+
+    .poster-container {
+        height: 230px;
+    }
+
+    .movie-container {
+        padding: 20px 15px;
+    }
+
+    .movie-details-grid {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 20px;
+    }
+
+    .poster-side img {
+        width: 200px;
+    }
+
+    .info-side h1,
+    .header-row h1 {
+        font-size: 1.55rem;
+    }
+
+    .download-buttons {
+        justify-content: center;
+    }
+
+    .wide-ad-banner,
+    .ad-banner {
+        min-height: 70px;
+    }
 }
