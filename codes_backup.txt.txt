@@ -1,0 +1,110 @@
+// ---------------------------------------------------------
+// 1. قاعدة البيانات الوهمية (Array of Objects) 🗂️
+// دي الداتا اللي الموقع "عايش" عليها مؤقتاً لحد ما نركب ووردبريس
+// ---------------------------------------------------------
+
+let moviesDB = [
+    {
+        id: 1,
+        title: "Oppenheimer",
+        year: 2023,
+        category: "Drama",
+        poster: "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+        quality: "4K",
+        // ده رابط الميديا فاير الأصلي (المخفي)
+        rawLink: "https://www.mediafire.com/file/oppenheimer_2023.mp4/file"
+    },
+    {
+        id: 2,
+        title: "Spider-Man: Across the Spider-Verse",
+        year: 2023,
+        category: "Action",
+        poster: "https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg",
+        quality: "1080p",
+        rawLink: "https://mega.nz/file/spiderman_verse.mp4"
+    },
+    {
+        id: 3,
+        title: "John Wick 4",
+        year: 2023,
+        category: "Action",
+        poster: "https://image.tmdb.org/t/p/w500/rKtDFPbfqueW1Oe6DrfXffMqC7q.jpg",
+        quality: "BluRay",
+        rawLink: "https://gofile.io/d/johnwick4"
+    },
+    {
+        id: 4,
+        title: "The Super Mario Bros",
+        year: 2023,
+        category: "Animation",
+        poster: "https://image.tmdb.org/t/p/w500/qNBAXBIQlnOThrVvA6mA2B5ggV6.jpg",
+        quality: "HD",
+        rawLink: "https://mediafire.com/mario"
+    }
+];
+
+// رسالة تأكيد في الكونسول إن الداتا تمام
+console.log(`✅ تم تحميل عدد ${moviesDB.length} أفلام في قاعدة البيانات.`);
+
+
+// ---------------------------------------------------------
+// 2. دالة البحث الذكي (Search Function) 🔍
+// اكتب في الكونسول: searchMovie("John")
+// ---------------------------------------------------------
+
+const searchMovie = (movieName) => {
+    // 1. تجهيز الكلمة (كله حروف صغيرة)
+    let query = movieName.toLowerCase();
+    
+    // 2. مصفوفة فاضية للنتايج
+    let results = [];
+
+    // 3. Loop يلف على كل الأفلام
+    for (let i = 0; i < moviesDB.length; i++) {
+        // لو الاسم فيه الكلمة اللي ببحث عنها
+        if (moviesDB[i].title.toLowerCase().includes(query)) {
+            results.push(moviesDB[i]); // ضيفه للنتايج
+        }
+    }
+
+    // 4. عرض النتيجة
+    if (results.length > 0) {
+        console.log(`🎉 لقينا ${results.length} فيلم بيطابق بحثك:`);
+        console.log(results); // اعرض الداتا
+    } else {
+        console.log("❌ للأسف، الفيلم ده مش عندنا.");
+    }
+}
+
+
+// ---------------------------------------------------------
+// 3. دالة توليد روابط الربح (Money Maker) 💰
+// اكتب في الكونسول: generateLink(moviesDB[0].rawLink)
+// ---------------------------------------------------------
+
+const generateLink = (originalLink) => {
+    // الجزء الثابت بتاع موقع Ouo.io (ده مثال)
+    const apiPrefix = "https://ouo.io/s/cons?url=";
+    
+    // دمج الرابطين
+    let finalLink = apiPrefix + originalLink;
+    
+    console.log("🚀 الرابط المختصر جاهز: ", finalLink);
+    return finalLink;
+}
+
+
+___________________________________________________________________
+
+     <div id="interstitial-ad" class="interstitial-overlay">
+    <div class="interstitial-content">
+        <div id="ad-timer">انتظر: 5 ثواني لإغلاق الإعلان</div>
+        
+        <button id="close-ad-btn" class="close-btn" onclick="closeAd()" style="display:none;">❌ إغلاق الإعلان</button>
+        
+        <div class="ad-placeholder ad-300">
+            إعلان إجباري (Full Screen)
+        </div>
+    </div>
+</div>
+

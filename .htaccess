@@ -1,0 +1,22 @@
+# 1. منع استعراض محتويات المجلدات
+Options -Indexes
+
+# 2. حماية ملفات الاتصال والنظام من الفتح المباشر
+<FilesMatch "^(db\.php|\.htaccess|\.env)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# 3. رؤوس حماية المتصفح ضد الهجمات (Security Headers)
+<IfModule mod_headers.c>
+    # منع وضع موقعك داخل iframe في مواقع نصابة (Clickjacking Protection)
+    Header always append X-Frame-Options SAMEORIGIN
+    # منع المتصفح من تخمين نوع الملفات (MIME-Sniffing Protection)
+    Header set X-Content-Type-Options nosniff
+    # تفعيل فلتر الحماية من XSS
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# 4. تشغيل خريطة الموقع التلقائية
+RewriteEngine On
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
