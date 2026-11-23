@@ -20,10 +20,10 @@ if (empty($_SESSION['login_csrf'])) {
 }
 
 // =========================================================================
-// 🔐 ضع هنا كود التشفير (Hash) الخاص بكلمة المرور فقط (بدون كتابة الباسورد الأصلي)
-// (طريقة توليده على جهازك في ثانية مكتوبة تحت الكود)
+// 🔐 قراءة الـ Hash من ملف خارجي (خارج فولدر المشروع و GitHub)
 // =========================================================================
-$hashed_password = 'PUT_YOUR_PASSWORD_HASH_HERE';
+$hash_file = dirname(__DIR__) . '/config/admin_hash.php';
+$hashed_password = is_file($hash_file) ? (string)(require $hash_file) : '';
 
 $max_attempts    = 5;  // أقصى عدد للمحاولات الخاطئة
 $lockout_minutes = 15; // مدة الحظر بالدقائق
@@ -33,6 +33,7 @@ $error             = '';
 $notice            = '';
 $is_locked         = false;
 $remaining_minutes = 0;
+$db_rate_ok        = true;
 
 if (isset($_GET['timeout']) && $_GET['timeout'] === '1') {
     $notice = '⏳ انتهت صلاحية الجلسة بسبب الخمول لمدة 30 دقيقة، يرجى تسجيل الدخول مجدداً.';
@@ -40,103 +41,93 @@ if (isset($_GET['timeout']) && $_GET['timeout'] === '1') {
 
 $is_valid_hash = (strpos($hashed_password, '$2y$') === 0 || strpos($hashed_password, '$argon2') === 0);
 if (!$is_valid_hash) {
-    $error = '⚠️ تنبيه إعداد: لم يتم وضع كود التشفير (Hash) لكلمة المرور في login.php بعد.';
+    $is_locked = true;
+    $error = '⚠️ تنبيه إعداد: ملف كلمة المرور (../config/admin_hash.php) غير موجود أو غير مضبوط.';
 }
 
-// فحص حالة الحظر بالـ IP من قاعدة البيانات (مع Fallback للسيشن لو الجدول لم يُنشأ بعد)
-$db_rate_ok  = true;
-$db_attempts = 0;
+// فحص حالة الحظر بالـ IP من قاعدة البيانات (Fail-Closed: لا يوجد fallback للسيشن)
+if (!$is_locked) {
+    try {
+        $chk = $pdo->prepare("
+            SELECT COUNT(*) AS cnt, TIMESTAMPDIFF(SECOND, MAX(attempted_at), NOW()) AS secs_since_last
+            FROM login_attempts
+            WHERE ip = ? AND attempted_at > (NOW() - INTERVAL " . (int)$lockout_minutes . " MINUTE)
+        ");
+        $chk->execute([$ip]);
+        $row = $chk->fetch(PDO::FETCH_ASSOC);
 
-try {
-    $chk = $pdo->prepare("
-        SELECT COUNT(*) AS cnt, TIMESTAMPDIFF(SECOND, MAX(attempted_at), NOW()) AS secs_since_last
-        FROM login_attempts
-        WHERE ip = ? AND attempted_at > (NOW() - INTERVAL 15 MINUTE)
-    ");
-    $chk->execute([$ip]);
-    $row = $chk->fetch(PDO::FETCH_ASSOC);
-
-    $db_attempts = intval($row['cnt'] ?? 0);
-    if ($db_attempts >= $max_attempts) {
-        $is_locked = true;
-        $secs_passed = max(0, intval($row['secs_since_last'] ?? 0));
-        $remaining_secs = max(60, ($lockout_minutes * 60) - $secs_passed);
-        $remaining_minutes = (int)ceil($remaining_secs / 60);
-        $error = "🚫 تم حظر الدخول مؤقتاً بسبب كثرة المحاولات الخاطئة. يرجى الانتظار ($remaining_minutes) دقيقة.";
-    }
-} catch (PDOException $e) {
-    $db_rate_ok = false;
-    error_log('Login RateLimit DB Error: ' . $e->getMessage());
-
-    if (!isset($_SESSION['login_attempts'])) {
-        $_SESSION['login_attempts'] = 0;
-        $_SESSION['last_attempt_time'] = 0;
-    }
-    if ($_SESSION['login_attempts'] >= $max_attempts) {
-        $time_passed = time() - $_SESSION['last_attempt_time'];
-        if ($time_passed < ($lockout_minutes * 60)) {
+        if (intval($row['cnt'] ?? 0) >= $max_attempts) {
             $is_locked = true;
-            $remaining_minutes = (int)ceil((($lockout_minutes * 60) - $time_passed) / 60);
+            $secs_passed = max(0, intval($row['secs_since_last'] ?? 0));
+            $remaining_secs = max(60, ($lockout_minutes * 60) - $secs_passed);
+            $remaining_minutes = (int)ceil($remaining_secs / 60);
             $error = "🚫 تم حظر الدخول مؤقتاً بسبب كثرة المحاولات الخاطئة. يرجى الانتظار ($remaining_minutes) دقيقة.";
-        } else {
-            $_SESSION['login_attempts'] = 0;
         }
+    } catch (PDOException $e) {
+        $db_rate_ok = false;
+        $is_locked  = true;
+        error_log('Login RateLimit DB Error: ' . $e->getMessage());
+        $error = '⚠️ نظام الحماية غير متاح حالياً (تأكد من إنشاء جدول login_attempts).';
     }
 }
 
-// معالجة طلب تسجيل الدخول
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$is_locked && $is_valid_hash) {
+// معالجة طلب تسجيل الدخول (تسجيل المحاولة أولاً لمنع الـ Race Condition)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$is_locked && $is_valid_hash && $db_rate_ok) {
     $token = $_POST['csrf_token'] ?? '';
     if (!hash_equals($_SESSION['login_csrf'], $token)) {
         $error = '❌ طلب غير صالح، يرجى إعادة تحميل الصفحة والمحاولة مرة أخرى.';
     } else {
-        $input_pass = (string)($_POST['password'] ?? '');
+        try {
+            // 1. تسجيل المحاولة قبل التحقق من كلمة المرور لمنع الهجمات المتوازية
+            $pdo->prepare("INSERT INTO login_attempts (ip, attempted_at) VALUES (?, NOW())")->execute([$ip]);
 
-        if ($input_pass !== '' && strlen($input_pass) <= 72 && password_verify($input_pass, $hashed_password)) {
-            // نجاح الدخول: مسح سجل المحاولات وتجديد الجلسة بالكامل
-            if ($db_rate_ok) {
-                try {
-                    $pdo->prepare("DELETE FROM login_attempts WHERE ip = ?")->execute([$ip]);
-                } catch (PDOException $e) {
-                    error_log('Clear Login Attempts Error: ' . $e->getMessage());
-                }
+            // 2. حساب المحاولات بعد التسجيل مباشرة
+            $c = $pdo->prepare("
+                SELECT COUNT(*)
+                FROM login_attempts
+                WHERE ip = ? AND attempted_at > (NOW() - INTERVAL " . (int)$lockout_minutes . " MINUTE)
+            ");
+            $c->execute([$ip]);
+            $attempts_used = (int)$c->fetchColumn();
+
+            // تنظيف تلقائي خفيف للسجلات الأقدم من يوم
+            if (mt_rand(1, 20) === 1) {
+                $pdo->exec("DELETE FROM login_attempts WHERE attempted_at < (NOW() - INTERVAL 1 DAY)");
             }
 
-            session_regenerate_id(true);
-            $_SESSION['admin_logged']        = true;
-            $_SESSION['admin_last_activity'] = time();
-            $_SESSION['admin_csrf']          = bin2hex(random_bytes(32));
-            unset($_SESSION['login_csrf'], $_SESSION['login_attempts'], $_SESSION['last_attempt_time']);
-
-            header("Location: add-movie.php");
-            exit;
-        } else {
-            // تأخير بسيط لإبطاء محاولات التخمين الآلي
-            usleep(400000);
-
-            if ($db_rate_ok) {
-                try {
-                    $pdo->prepare("INSERT INTO login_attempts (ip, attempted_at) VALUES (?, NOW())")->execute([$ip]);
-                    if (mt_rand(1, 20) === 1) {
-                        $pdo->exec("DELETE FROM login_attempts WHERE attempted_at < (NOW() - INTERVAL 1 DAY)");
-                    }
-                } catch (PDOException $e) {
-                    error_log('Insert Login Attempt Error: ' . $e->getMessage());
-                }
-                $attempts_used = $db_attempts + 1;
-            } else {
-                $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
-                $_SESSION['last_attempt_time'] = time();
-                $attempts_used = $_SESSION['login_attempts'];
-            }
-
-            $attempts_left = $max_attempts - $attempts_used;
-            if ($attempts_left <= 0) {
+            if ($attempts_used > $max_attempts) {
                 $is_locked = true;
-                $error = "🚫 لقد استنفدت جميع المحاولات! تم حظر الدخول لمدة $lockout_minutes دقيقة.";
+                $error = "🚫 تم حظر الدخول مؤقتاً، يرجى المحاولة بعد $lockout_minutes دقيقة.";
             } else {
-                $error = "❌ كلمة المرور غير صحيحة! متبقي لك ($attempts_left) محاولات قبل الحظر.";
+                $input_pass = (string)($_POST['password'] ?? '');
+
+                if ($input_pass !== '' && strlen($input_pass) <= 72 && password_verify($input_pass, $hashed_password)) {
+                    // نجاح الدخول: مسح محاولات الـ IP وتجديد الجلسة بالكامل
+                    $pdo->prepare("DELETE FROM login_attempts WHERE ip = ?")->execute([$ip]);
+
+                    session_regenerate_id(true);
+                    $_SESSION['admin_logged']        = true;
+                    $_SESSION['admin_last_activity'] = time();
+                    $_SESSION['admin_csrf']          = bin2hex(random_bytes(32));
+                    unset($_SESSION['login_csrf']);
+
+                    header("Location: add-movie.php");
+                    exit;
+                } else {
+                    usleep(400000);
+                    $left = $max_attempts - $attempts_used;
+                    if ($left <= 0) {
+                        $is_locked = true;
+                        $error = "🚫 لقد استنفدت جميع المحاولات! تم حظر الدخول لمدة $lockout_minutes دقيقة.";
+                    } else {
+                        $error = "❌ كلمة المرور غير صحيحة! متبقي لك ($left) محاولات قبل الحظر.";
+                    }
+                }
             }
+        } catch (PDOException $e) {
+            $is_locked = true;
+            error_log('Login Process DB Error: ' . $e->getMessage());
+            $error = '⚠️ حدث خطأ مؤقت في نظام الحماية، حاول لاحقاً.';
         }
     }
 }
@@ -279,10 +270,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$is_locked && $is_valid_hash) {
         <input type="hidden" name="csrf_token" value="<?php echo e($_SESSION['login_csrf']); ?>">
         <div class="input-group">
             <label>كلمة المرور:</label>
-            <input type="password" name="password" maxlength="72" autocomplete="current-password" placeholder="••••••••" required <?php echo ($is_locked || !$is_valid_hash) ? 'disabled' : 'autofocus'; ?>>
+            <input type="password" name="password" maxlength="72" autocomplete="current-password" placeholder="••••••••" required <?php echo $is_locked ? 'disabled' : 'autofocus'; ?>>
         </div>
 
-        <button type="submit" class="login-btn" <?php echo ($is_locked || !$is_valid_hash) ? 'disabled' : ''; ?>>
+        <button type="submit" class="login-btn" <?php echo $is_locked ? 'disabled' : ''; ?>>
             <?php echo $is_locked ? '🔒 الدخول محظور مؤقتاً' : '🚀 تسجيل الدخول'; ?>
         </button>
     </form>
