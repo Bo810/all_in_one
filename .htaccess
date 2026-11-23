@@ -1,22 +1,49 @@
-# 1. منع استعراض محتويات المجلدات
+# 1. منع استعراض محتويات المجلدات وإخفاء توقيع السيرفر
 Options -Indexes
+ServerSignature Off
 
-# 2. حماية ملفات الاتصال والنظام من الفتح المباشر
-<FilesMatch "^(db\.php|\.htaccess|\.env)$">
-    Order Allow,Deny
-    Deny from all
+# 2. حماية ملفات الاتصال والنظام والنسخ الاحتياطية من الفتح المباشر
+<FilesMatch "^(db\.php|helpers\.php|codes_backup\.txt|.*\.(sql|bak|backup|log|ini|sh|swp))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
 </FilesMatch>
 
-# 3. رؤوس حماية المتصفح ضد الهجمات (Security Headers)
+# 3. رؤوس حماية المتصفح الموحدة (Security Headers)
 <IfModule mod_headers.c>
-    # منع وضع موقعك داخل iframe في مواقع نصابة (Clickjacking Protection)
-    Header always append X-Frame-Options SAMEORIGIN
-    # منع المتصفح من تخمين نوع الملفات (MIME-Sniffing Protection)
-    Header set X-Content-Type-Options nosniff
-    # تفعيل فلتر الحماية من XSS
-    Header set X-XSS-Protection "1; mode=block"
+    Header always set X-Frame-Options "DENY"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
-# 4. تشغيل خريطة الموقع التلقائية
-RewriteEngine On
-RewriteRule ^sitemap\.xml$ sitemap.php [L]
+# 4. تشغيل إعادة توجيه الروابط + حماية مجلدات Git والملفات المخفية
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # منع الوصول للملفات والمجلدات المخفية (.git, .env, .htaccess) مع السماح بـ .well-known لشهادات SSL
+    RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
+    RewriteRule (^|/)\. - [F,L]
+
+    # تشغيل خريطة الموقع التلقائية بصيغة XML
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+</IfModule>
+
+# 5. ضغط الملفات لتسريع التحميل على الموبايل (Gzip)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json application/xml
+</IfModule>
+
+# 6. تخزين الملفات الثابتة في كاش المتصفح (CSS / JS / صور)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+</IfModule>
