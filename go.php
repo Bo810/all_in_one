@@ -11,6 +11,7 @@ if (!headers_sent()) {
 
 $movie_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 $quality  = trim((string)($_GET['q'] ?? ''));
+$dl_token = trim((string)($_GET['t'] ?? ''));
 
 $allowed_qualities = [
     '1080' => 'link_1080',
@@ -24,19 +25,23 @@ if ($movie_id <= 0 || !array_key_exists($quality, $allowed_qualities)) {
     exit;
 }
 
-// 2. منع الدخول المباشر أو من مواقع خارجية (يُجبر الزائر على المرور بصفحة الفيلم وإعلاناتك)
-$current_host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
-$referer_host = !empty($_SERVER['HTTP_REFERER'])
-    ? strtolower((string)parse_url($_SERVER['HTTP_REFERER'], PHP_URL_HOST))
-    : '';
+// 2. التحقق الصارم من توكن الانتظار الصادر من watch.php + انتهاء وقت العداد على السيرفر
+$now = time();
+$tok = ($dl_token !== '' && isset($_SESSION['dl_tokens'][$dl_token])) ? $_SESSION['dl_tokens'][$dl_token] : null;
 
-if ($referer_host === '' || $referer_host !== $current_host) {
+if (
+    !$tok ||
+    intval($tok['movie_id'] ?? 0) !== $movie_id ||
+    ($tok['q'] ?? '') !== $quality ||
+    $now > intval($tok['expires_at'] ?? 0) ||
+    $now < intval($tok['ready_at'] ?? PHP_INT_MAX)
+) {
+    // أي دخول مباشر أو تخطي للعداد يرجّع الزائر فوراً لصفحة الفيلم
     header("Location: watch.php?db_id=" . $movie_id, true, 302);
     exit;
 }
 
-// 3. حماية خفيفة ضد سكربتات سحب الروابط (حد أقصى 12 تحميل في الدقيقة للجلسة)
-$now = time();
+// 3. حماية ضد سكربتات سحب الروابط (حد أقصى 12 تحميل في الدقيقة للجلسة)
 $dl_times = array_values(array_filter(
     $_SESSION['go_dl_times'] ?? [],
     fn($ts) => ($now - (int)$ts) < 60
@@ -77,7 +82,6 @@ if ($raw_url === '') {
 
 $safe_url = false;
 if ($raw_url !== '') {
-    // إضافة https:// فقط لو الرابط بدون بروتوكول أصلاً (لمنع قبول javascript: أو ftp:)
     if (!preg_match('/^[a-z][a-z0-9+\-.]*:/i', $raw_url)) {
         $raw_url = 'https://' . ltrim($raw_url, '/');
     }
