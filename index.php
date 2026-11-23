@@ -53,12 +53,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 }
 
 // 1. إعدادات تقسيم الصفحات (Pagination) والبحث الآمن لأفلام قاعدة البيانات
-$limit          = 12;
-$page_db        = isset($_GET['p']) && is_numeric($_GET['p']) ? max(1, intval($_GET['p'])) : 1;
-$search_q       = mb_substr(trim($_GET['q'] ?? ''), 0, 100);
-$total_movies   = 0;
-$total_pages_db = 1;
-$movies         = [];
+$limit           = 12;
+$page_db         = isset($_GET['p']) && is_numeric($_GET['p']) ? max(1, intval($_GET['p'])) : 1;
+$search_q        = mb_substr(trim($_GET['q'] ?? ''), 0, 100);
+$total_movies    = 0;
+$total_pages_db  = 1;
+$movies          = [];
 $trending_movies = [];
 
 // نسحب الأعمدة العامة فقط بدون روابط التحميل
@@ -107,7 +107,11 @@ try {
     $total_pages_db = 1;
 }
 
-
+if (!function_exists('e')) {
+    function e($str) {
+        return htmlspecialchars((string)$str, ENT_QUOTES, 'UTF-8');
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="ar">
@@ -494,11 +498,6 @@ try {
     <div class="spinner"></div>
 </div> 
 
-<script>
-    try {
-        localStorage.setItem('customMoviesDB', JSON.stringify(<?php echo json_encode($movies, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>));
-    } catch (e) {}
-</script>
 <script src="assets/main.js?v=4"></script>
 
 <script>
